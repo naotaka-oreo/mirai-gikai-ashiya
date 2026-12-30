@@ -23,24 +23,11 @@ export function parseBasicAuth(
     const authValue = authHeader.split(" ")[1];
     if (!authValue) return null;
 
-    const [username, password] = atob(authValue).split(":");
-    return { username, password };
+    const [username, ...password] = atob(authValue).split(":");
+    return { username, password: password.join(":") };
   } catch {
     return null;
   }
-}
-
-export function isPageSpeedInsightsUA(ua: string): boolean {
-  return (
-    ua.includes("Chrome-Lighthouse") ||
-    ua.includes("PageSpeed Insights") ||
-    ua.includes("Google Page Speed Insights")
-  );
-}
-
-export function isPageSpeedInsights(request: NextRequest): boolean {
-  const userAgent = request.headers.get("user-agent") || "";
-  return isPageSpeedInsightsUA(userAgent);
 }
 
 export function validateBasicAuthHeader(

@@ -8,11 +8,20 @@ import { parseDifficultyLevel } from "./features/bill-difficulty/shared/utils/pa
 import {
   createUnauthorizedResponse,
   getBasicAuthConfig,
-  isPageSpeedInsights,
   validateBasicAuth,
 } from "./lib/basic-auth";
 
 export function middleware(request: NextRequest) {
+  // 合言葉が設定されている間は、ブラウザ以外からのアクセスも含めて中身を見せない
+  const authConfig = getBasicAuthConfig();
+  if (
+    authConfig &&
+    !isOpenWithoutAuth(request.nextUrl.pathname) &&
+    !validateBasicAuth(request, authConfig)
+  ) {
+    return createUnauthorizedResponse();
+  }
+
   // /dev routes: 本番では404、開発およびVercelプレビューでは許可
   if (request.nextUrl.pathname.startsWith("/dev")) {
     const isDevOrPreview =
@@ -24,29 +33,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const response = _handleDifficultyCookie(request);
-
-  const authConfig = getBasicAuthConfig();
-
-  // Basic認証の設定がない場合はスキップ
-  if (!authConfig) {
-    return response;
-  }
-
-  // HTML ナビゲーションだけ認証（画像やJSON, css/js, fetch等は通す）
-  if (!_isHtmlRequest(request)) return response;
-
-  // PageSpeed Insightsからのアクセスは認証をスキップ
-  if (isPageSpeedInsights(request)) {
-    return response;
-  }
-
-  // Basic認証の検証
-  if (validateBasicAuth(request, authConfig)) {
-    return response;
-  }
-
-  return createUnauthorizedResponse();
+  return _handleDifficultyCookie(request);
 }
 
 /**
@@ -70,11 +57,14 @@ function _handleDifficultyCookie(request: NextRequest): NextResponse {
   return NextResponse.next({ request: { headers: request.headers } });
 }
 
-export function isHtmlAcceptHeader(accept: string): boolean {
-  return accept.includes("text/html");
-}
-
-function _isHtmlRequest(request: NextRequest) {
-  const accept = request.headers.get("accept") || "";
-  return isHtmlAcceptHeader(accept);
+/**
+ * 合言葉がなくても通すパス。画面の部品と画像、独自の鍵で守られた更新通知だけ。
+ */
+export function isOpenWithoutAuth(pathname: string): boolean {
+  return (
+    pathname === "/api/revalidate" ||
+    pathname.startsWith("/_next/static/") ||
+    pathname === "/_next/image" ||
+    /\.(?:png|jpe?g|svg|webp|avif|gif|ico|woff2?)$/.test(pathname)
+  );
 }

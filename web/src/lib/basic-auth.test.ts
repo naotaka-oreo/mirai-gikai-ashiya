@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   type BasicAuthConfig,
-  isPageSpeedInsightsUA,
   parseBasicAuth,
   validateBasicAuthHeader,
 } from "./basic-auth";
@@ -14,7 +13,7 @@ describe("parseBasicAuth", () => {
 
   it("parses credentials with colon in password", () => {
     const result = parseBasicAuth("Basic dXNlcjpwYXNzOndvcmQ=");
-    expect(result).toEqual({ username: "user", password: "pass" });
+    expect(result).toEqual({ username: "user", password: "pass:word" });
   });
 
   it("returns null when auth value after 'Basic ' is missing", () => {
@@ -35,37 +34,13 @@ describe("parseBasicAuth", () => {
     expect(parseBasicAuth("NoSpaceHere")).toBeNull();
   });
 
-  it("returns undefined password when decoded value has no colon", () => {
+  it("returns an empty password when decoded value has no colon", () => {
     const result = parseBasicAuth("Basic bm9jb2xvbg==");
-    expect(result).toEqual({ username: "nocolon", password: undefined });
+    expect(result).toEqual({ username: "nocolon", password: "" });
   });
 
   it("returns null for invalid base64 input", () => {
     expect(parseBasicAuth("Basic !!!invalid-base64!!!")).toBeNull();
-  });
-});
-
-describe("isPageSpeedInsightsUA", () => {
-  it("should return true for Chrome-Lighthouse UA", () => {
-    expect(isPageSpeedInsightsUA("Mozilla/5.0 Chrome-Lighthouse")).toBe(true);
-  });
-
-  it("should return true for PageSpeed Insights UA", () => {
-    expect(isPageSpeedInsightsUA("Mozilla/5.0 PageSpeed Insights")).toBe(true);
-  });
-
-  it("should return true for Google Page Speed Insights UA", () => {
-    expect(isPageSpeedInsightsUA("Google Page Speed Insights")).toBe(true);
-  });
-
-  it("should return false for normal browser UA", () => {
-    expect(
-      isPageSpeedInsightsUA("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)")
-    ).toBe(false);
-  });
-
-  it("should return false for empty string", () => {
-    expect(isPageSpeedInsightsUA("")).toBe(false);
   });
 });
 

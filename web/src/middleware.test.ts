@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  isHtmlAcceptHeader,
+  isOpenWithoutAuth,
   isValidDifficultyLevel,
   middleware,
 } from "./middleware";
@@ -69,29 +69,54 @@ describe("isValidDifficultyLevel", () => {
   });
 });
 
-describe("isHtmlAcceptHeader", () => {
-  it("should return true for text/html", () => {
-    expect(isHtmlAcceptHeader("text/html")).toBe(true);
+describe("合言葉", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
-  it("should return true for accept header with text/html among others", () => {
-    expect(
-      isHtmlAcceptHeader(
-        "text/html,application/xhtml+xml,application/xml;q=0.9"
-      )
-    ).toBe(true);
+  const status = (path: string, headers: Record<string, string> = {}) =>
+    middleware(new NextRequest(`https://example.com${path}`, { headers }))
+      .status;
+  const setPassword = () => {
+    vi.stubEnv("BASIC_AUTH_USER", "ashiya");
+    vi.stubEnv("BASIC_AUTH_PASSWORD", "a:b");
+  };
+
+  it.each([
+    [{}],
+    [{ accept: "text/html" }],
+    [{ accept: "*/*" }],
+    [{ rsc: "1" }],
+    [{ "user-agent": "Chrome-Lighthouse" }],
+    [{ authorization: `Basic ${btoa("ashiya:wrong")}` }],
+  ])("合言葉がなければ、どんなアクセスにも中身を見せない %j", (headers) => {
+    setPassword();
+    for (const path of [
+      "/",
+      "/politicians/votes",
+      "/api/recent-publications",
+    ]) {
+      expect(status(path, headers)).toBe(401);
+    }
   });
 
-  it("should return false for application/json", () => {
-    expect(isHtmlAcceptHeader("application/json")).toBe(false);
+  it("正しい合言葉なら通す（記号の「:」を含んでもよい）", () => {
+    setPassword();
+    expect(status("/", { authorization: `Basic ${btoa("ashiya:a:b")}` })).toBe(
+      200
+    );
   });
 
-  it("should return false for image/png", () => {
-    expect(isHtmlAcceptHeader("image/png")).toBe(false);
+  it("合言葉の設定がなければ、だれでも見られる", () => {
+    expect(status("/")).toBe(200);
   });
 
-  it("should return false for empty string", () => {
-    expect(isHtmlAcceptHeader("")).toBe(false);
+  it("画面の部品と更新通知だけは通す", () => {
+    expect(isOpenWithoutAuth("/_next/static/a.js")).toBe(true);
+    expect(isOpenWithoutAuth("/img/logo.png")).toBe(true);
+    expect(isOpenWithoutAuth("/api/revalidate")).toBe(true);
+    expect(isOpenWithoutAuth("/sitemap.xml")).toBe(false);
+    expect(isOpenWithoutAuth("/bills/1")).toBe(false);
   });
 });
 
