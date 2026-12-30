@@ -146,7 +146,7 @@ describe("editable homepage rendering", () => {
     expect(html).toContain(
       `本サイトは政党チームみらいや${siteConfig.councilName}が運営しているものではありません`
     );
-    expect(html).toContain("みらいぎかいっちの目的とポリシー");
+    expect(html).toContain("みらい議会の目的とポリシー");
     expect(html).toContain(
       siteConfig.interviewTone.dialectName
         ? "（押したら見れるで！）"

@@ -11,6 +11,8 @@ import {
 /**
  * サイト設定（web / admin 共通）
  *
+ * 2026-12-30: shiosasa/mirai-gikai-template をもとに、兵庫県芦屋市向けに既定値を変更
+ *
  * 自治体名・サイト名・口調などはこのファイルの既定値、または
  * 環境変数（NEXT_PUBLIC_*）で切り替えます。
  * 詳細は docs/20261201_1200_新規自治体セットアップ手順.md を参照してください。
@@ -41,15 +43,15 @@ function pick(value: string | undefined, fallback: string): string {
 }
 
 export function createSiteConfig(env: SiteConfigEnv = {}) {
-  const cityName = pick(env.cityName, "○○市");
+  const cityName = pick(env.cityName, "芦屋市");
   const councilName = pick(env.councilName, `${cityName}議会`);
   // サイト名（ブランド名）。「みらいぎかいっち」の部分。管理画面から変更できる。
   // 旧設定 NEXT_PUBLIC_SITE_NAME（「サイト名＠自治体名」）だけが指定されている場合は、その「＠」より前を使う
   const brandName = pick(
     env.brandName,
     env.siteName
-      ? pick(normalizeBrandName(env.siteName), "みらいぎかいっち")
-      : "みらいぎかいっち"
+      ? pick(normalizeBrandName(env.siteName), "みらい議会")
+      : "みらい議会"
   );
   // 画面に出る名前は「サイト名＠自治体名」
   const siteName = pick(env.siteName, buildSiteTitle(brandName, cityName));
@@ -62,7 +64,7 @@ export function createSiteConfig(env: SiteConfigEnv = {}) {
   // 「○○市」→「市長」、「○○町」→「町長」、「○○村」→「村長」、「○○県」→「知事」
   const mayorLabel = municipalityKind === "県" ? "知事" : `${municipalityKind}長`;
   const interviewTone: InterviewToneConfig = localizeTone(
-    resolveInterviewTone(env.interviewTone),
+    resolveInterviewTone(pick(env.interviewTone, "standard")),
     {
       resident: residentLabel,
       residentShort: `${municipalityKind}民`,
@@ -77,7 +79,7 @@ export function createSiteConfig(env: SiteConfigEnv = {}) {
     brandName,
     siteDescription: pick(
       env.siteDescription,
-      `${councilName}の審議内容を暮らしの視点でやさしく伝えるプラットフォームです`
+      `${councilName}の議案の結果と、議員ごとの賛否をまとめた非公式サイトです`
     ),
     cityName,
     councilName,
@@ -99,7 +101,7 @@ export function createSiteConfig(env: SiteConfigEnv = {}) {
      */
     councilSchedule: [] as CouncilScheduleItem[],
     catchphrase: interviewTone.catchphrase,
-    subCatchphrase: "むずかしい議会をわかりやすく。",
+    subCatchphrase: "芦屋市議会の議案と賛否をまとめています。",
     keywords: [
       brandName,
       cityName,
@@ -110,11 +112,17 @@ export function createSiteConfig(env: SiteConfigEnv = {}) {
       "解説",
     ],
     /** 議会公式サイトのトップURL（空の場合はリンクを表示しません） */
-    councilBaseUrl: pick(env.councilBaseUrl, ""),
+    councilBaseUrl: pick(
+      env.councilBaseUrl,
+      "https://www.city.ashiya.lg.jp/shisei/shigikai/index.html"
+    ),
     /** 議案・議決結果の一覧ページ（空の場合はリンクを表示しません） */
-    councilBillsDetailUrl: pick(env.councilBillsDetailUrl, ""),
+    councilBillsDetailUrl: pick(
+      env.councilBillsDetailUrl,
+      "https://www.city.ashiya.lg.jp/shigi/giangiketukekka2.html"
+    ),
     /** AI情報収集のプロンプトで使う会派名の例 */
-    councilFactionExamples: "自民党、公明党、共産党、立憲民主党等",
+    councilFactionExamples: "あしや政風会、公明党、至誠会、日本共産党芦屋市議会議員団、日本維新の会",
     twitterHashtag: brandName, // # なし
     /** 公開用のOGP画像・アイコン（web/public からの相対パス。自治体ごとに差し替える） */
     assets: {
@@ -122,14 +130,15 @@ export function createSiteConfig(env: SiteConfigEnv = {}) {
       icon: "/icons/pwa/icon_default.svg",
     },
     /** ブランドカラー（ブラウザのテーマ色・PWA） */
-    themeColor: "#a495d6",
+    themeColor: "#9c4f8f",
     backgroundColor: "#F7F4F0",
     externalLinks: {
       /** 誤り報告フォームなどのURL（空の場合は非表示） */
       report: "",
       aboutNote: "",
       /** AGPL-3.0: 公開サイトのソースコード（フォーク先のリポジトリURLに変更する）。フッターにリンク表示 */
-      github: "https://github.com/shiosasa/mirai-gikai-template",
+      // 公開前に、この芦屋市版自身のリポジトリURLを必ず設定する（空の間はリンク非表示）
+      github: "",
       /** 全国「地方版みらい議会」リンク集のURL（空にすると非表示） */
       localPortal: "https://mirai-gikai-portal.vercel.app/",
       /** 運営元（チームみらい）の紹介・寄附ページ。showTeamMiraiSection が true のときのみ使用 */
@@ -170,8 +179,11 @@ export function createSiteConfig(env: SiteConfigEnv = {}) {
      * 本番環境のコスト管理のため、機能ごとにオン/オフを切り替えられます。
      */
     features: {
-      /** AIチャット機能（議案への質問・テキスト選択からの質問）*/
-      aiChat: true,
+      /**
+       * AIチャット機能（議案への質問・テキスト選択からの質問）
+       * AI がその場でやさしい解説を作るため、芦屋市に確認が取れるまで false にする。
+       */
+      aiChat: false as boolean,
       /** AIインタビュー機能（議案当事者へのヒアリング）*/
       aiInterview: true,
       /**

@@ -25,7 +25,9 @@ describe("groupTopicVoicesByBillId", () => {
     ]);
 
     expect(result.get("b1")?.map((v) => v.reportId)).toEqual(["early", "late"]);
-    expect(result.get("b1")?.[0].municipalityConnectionLabel).toBe("○○市在住");
+    expect(result.get("b1")?.[0].municipalityConnectionLabel).toBe(
+      "芦屋市在住"
+    );
     expect(result.get("b1")?.[0].roleLabel).toBe("保護者");
     expect(result.get("b2")?.[0].roleLabel).toBeNull();
   });

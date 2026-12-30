@@ -39,7 +39,7 @@ export function DesktopMenuLogo() {
             lineHeight: "2em",
           }}
         >
-          {siteConfig.councilShortLabel}の議論をわかりやすく
+          {siteConfig.councilShortLabel}の議案と賛否
         </p>
       </div>
     </Link>

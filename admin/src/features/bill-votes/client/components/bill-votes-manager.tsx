@@ -149,6 +149,7 @@ export function BillVotesManager({
             <span>賛成: {counts.forCount}</span>
             <span>反対: {counts.againstCount}</span>
             <span>欠席: {counts.absentCount}</span>
+            <span>棄権: {counts.abstainedCount}</span>
             <span>退席: {counts.withdrawnCount}</span>
             <span>除斥: {counts.excludedCount}</span>
             <span>議長: {counts.chairCount}</span>

@@ -2,6 +2,7 @@ export type BillVoteResult =
   | "for"
   | "against"
   | "absent"
+  | "abstained"
   | "withdrawn"
   | "excluded"
   | "chair";

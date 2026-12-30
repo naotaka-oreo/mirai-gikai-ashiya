@@ -1,13 +1,14 @@
 import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
+import type { GeneralQuestion } from "@/features/general-questions/shared/types";
 import {
   mapSupabaseQuestionsToPrototype,
-  type QuestionBrowserItem,
   type PrototypeMeetingMeta,
+  type QuestionBrowserItem,
   selectLifeRelatedQuestions,
   sortQuestionsByMeetingDate,
 } from "@/features/general-questions/shared/utils/general-question-view";
-import type { GeneralQuestion } from "@/features/general-questions/shared/types";
+import { hasExchange } from "@/features/general-questions/shared/utils/has-exchange";
 import { getCurrentMayor } from "@/features/politicians/server/loaders/get-current-mayor";
 import { getPublishedPoliticians } from "@/features/politicians/server/loaders/get-published-politicians";
 
@@ -115,12 +116,13 @@ export async function loadGeneralQuestions(options?: {
   const limit = options?.limit ?? 100;
   const includeDrafts = options?.includeDrafts ?? false;
 
-  const [politicians, mayor, dbQuestions] = await Promise.all([
+  const [politicians, mayor, allQuestions] = await Promise.all([
     getPublishedPoliticians().catch(() => []),
     getCurrentMayor().catch(() => null),
     loadPublishedGeneralQuestions(limit, includeDrafts),
   ]);
 
+  const dbQuestions = allQuestions.filter(hasExchange);
   const sessionMetaBySourceUrl = await loadSessionMetaBySourceUrl(dbQuestions);
 
   const mapped = sortQuestionsByMeetingDate(

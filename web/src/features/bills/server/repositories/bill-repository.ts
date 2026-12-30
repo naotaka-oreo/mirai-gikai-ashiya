@@ -4,6 +4,7 @@ import type { DifficultyLevelEnum } from "@/features/bill-difficulty/shared/type
 import type { MiraiStance } from "../../shared/types";
 import { applyMeetingBillFilter } from "../../shared/utils/meeting-bill-filter";
 import { getMeetingBillFilter } from "./meeting-bill-filter";
+import { selectInChunks } from "./select-in-chunks";
 
 // ============================================================
 // Bills
@@ -61,10 +62,9 @@ export async function findBillUpdatedAtByIds(
   if (billIds.length === 0) return new Map();
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("bills")
-    .select("id, updated_at")
-    .in("id", billIds);
+  const { data, error } = await selectInChunks(billIds, (ids) =>
+    supabase.from("bills").select("id, updated_at").in("id", ids)
+  );
 
   if (error) {
     throw new Error(`Failed to fetch bill update dates: ${error.message}`);
@@ -82,10 +82,9 @@ export async function findBillStatusByIds(
   if (billIds.length === 0) return new Map();
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("bills")
-    .select("id, status")
-    .in("id", billIds);
+  const { data, error } = await selectInChunks(billIds, (ids) =>
+    supabase.from("bills").select("id, status").in("id", ids)
+  );
 
   if (error) {
     console.error(`Failed to fetch bill statuses: ${error.message}`);
@@ -240,11 +239,13 @@ export async function findBillContentTitlesByIds(
   if (billIds.length === 0) return new Map();
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("bill_contents")
-    .select("bill_id, title")
-    .eq("difficulty_level", "normal")
-    .in("bill_id", billIds);
+  const { data, error } = await selectInChunks(billIds, (ids) =>
+    supabase
+      .from("bill_contents")
+      .select("bill_id, title")
+      .eq("difficulty_level", "normal")
+      .in("bill_id", ids)
+  );
 
   if (error) {
     throw new Error(`Failed to fetch bill content titles: ${error.message}`);
@@ -274,10 +275,12 @@ export async function findTagsByBillIds(
   }
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("bills_tags")
-    .select("bill_id, tags(id, label)")
-    .in("bill_id", billIds);
+  const { data, error } = await selectInChunks(billIds, (ids) =>
+    supabase
+      .from("bills_tags")
+      .select("bill_id, tags(id, label)")
+      .in("bill_id", ids)
+  );
 
   if (error) {
     throw new Error(`Failed to fetch tags: ${error.message}`);
@@ -298,11 +301,13 @@ export async function findPublicInterviewBillIds(
   }
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("interview_configs")
-    .select("bill_id")
-    .eq("status", "public")
-    .in("bill_id", billIds);
+  const { data, error } = await selectInChunks(billIds, (ids) =>
+    supabase
+      .from("interview_configs")
+      .select("bill_id")
+      .eq("status", "public")
+      .in("bill_id", ids)
+  );
 
   if (error) {
     throw new Error(

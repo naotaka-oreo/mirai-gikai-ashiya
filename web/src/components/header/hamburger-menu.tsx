@@ -19,6 +19,7 @@ const NAV_LINKS = [
   { href: "/bills", label: "議案一覧" },
   { href: "/committees", label: "本会議・委員会" },
   { href: "/politicians", label: `${siteConfig.mayorLabel}・議員紹介` },
+  { href: "/politicians/votes", label: "会派ごとの賛否" },
 ] as const;
 
 export function HamburgerMenu() {

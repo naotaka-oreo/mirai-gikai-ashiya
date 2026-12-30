@@ -11,6 +11,7 @@ const VALID_VOTE_RESULTS: ReadonlySet<string> = new Set<BillVoteResult>([
   "for",
   "against",
   "absent",
+  "abstained",
   "withdrawn",
   "excluded",
   "chair",

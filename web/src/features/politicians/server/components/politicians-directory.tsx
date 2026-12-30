@@ -59,6 +59,12 @@ export async function PoliticiansDirectory() {
         >
           {siteConfig.councilMemberLabel}
         </h2>
+        <Link
+          href="/politicians/votes"
+          className="mb-3 inline-block text-primary underline"
+        >
+          会派ごとの賛否の傾向を見る
+        </Link>
         <p className="mb-5 rounded-lg border border-mirai-border bg-mirai-surface p-3 text-xs leading-5 text-mirai-text-secondary">
           {POLITICIAN_LINKS_FAIRNESS_NOTICE}
         </p>

@@ -9,6 +9,7 @@ const MARK_RESULTS: Readonly<Record<string, BillVoteResult>> = {
   "○": "for",
   "×": "against",
   欠: "absent",
+  棄: "abstained",
   退: "withdrawn",
   除: "excluded",
   議: "chair",

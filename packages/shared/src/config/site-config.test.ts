@@ -2,16 +2,27 @@ import { describe, expect, it } from "vitest";
 import { createSiteConfig } from "./site-config";
 
 describe("createSiteConfig", () => {
-  it("環境変数が空の場合はプレースホルダーの既定値になる", () => {
+  it("環境変数が空の場合は芦屋市の既定値になる", () => {
     const config = createSiteConfig({});
-    expect(config.cityName).toBe("○○市");
-    expect(config.councilName).toBe("○○市議会");
-    expect(config.siteName).toBe("みらいぎかいっち＠○○市");
-    expect(config.councilBaseUrl).toBe("");
+    expect(config.cityName).toBe("芦屋市");
+    expect(config.councilName).toBe("芦屋市議会");
+    expect(config.siteName).toBe("みらい議会＠芦屋市");
+    expect(config.councilBaseUrl).toMatch(
+      /^https:\/\/www\.city\.ashiya\.lg\.jp\//
+    );
   });
 
-  it("既定の口調は大分弁で、議会名からキャッチコピーを組み立てる", () => {
-    const config = createSiteConfig({ cityName: "別府市" });
+  it("既定の口調は標準語になる", () => {
+    const config = createSiteConfig();
+    expect(config.interviewTone.dialectName).toBeNull();
+    expect(config.catchphrase).toBe("芦屋市議会、いま何してる？");
+  });
+
+  it("大分弁を選ぶと、議会名から方言のキャッチコピーを組み立てる", () => {
+    const config = createSiteConfig({
+      cityName: "別府市",
+      interviewTone: "oita",
+    });
     expect(config.interviewTone.dialectName).toBe("大分弁");
     expect(config.catchphrase).toBe("別府市議会、いま何しよん？");
     expect(config.interviewTone.anonymousNickname).toBe("別府市民さん");
@@ -20,7 +31,7 @@ describe("createSiteConfig", () => {
   it("自治体名を指定すると議会名・サイト名・キーワードに反映される", () => {
     const config = createSiteConfig({ cityName: "○○町" });
     expect(config.councilName).toBe("○○町議会");
-    expect(config.siteName).toBe("みらいぎかいっち＠○○町");
+    expect(config.siteName).toBe("みらい議会＠○○町");
     expect(config.keywords).toContain("○○町");
     expect(config.residentLabel).toBe("○○町民");
   });
@@ -40,7 +51,7 @@ describe("createSiteConfig", () => {
   });
 
   it("空白のみの値は無視する", () => {
-    expect(createSiteConfig({ cityName: "  " }).cityName).toBe("○○市");
+    expect(createSiteConfig({ cityName: "  " }).cityName).toBe("芦屋市");
   });
 
   it("標準語に切り替えると方言の文言がなくなる", () => {

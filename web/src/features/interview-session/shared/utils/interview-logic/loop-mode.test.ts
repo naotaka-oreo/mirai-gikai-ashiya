@@ -198,7 +198,10 @@ describe("buildLoopModeSystemPrompt", () => {
   });
 
   it("深掘りテクニックが含まれる", () => {
-    const result = buildLoopModeSystemPrompt(baseParams);
+    const result = buildLoopModeSystemPrompt({
+      ...baseParams,
+      tone: INTERVIEW_TONE_PRESETS.oita,
+    });
 
     expect(result).toContain("1回の返答で質問するのは必ず1つ");
     expect(result).toContain("方言を誇張しない");

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/layouts/container";
 import { siteConfig } from "@/config/site.config";
 import { getCouncilSessionBySlug } from "@/features/council-sessions/server/loaders/get-council-session-by-slug";
+import { QuestionNoticeList } from "@/features/general-questions/server/components/question-notice-list";
 import { SessionTopicsView } from "@/features/general-questions/server/components/session-topics-view";
 import { getGeneralQuestionsBySession } from "@/features/general-questions/server/loaders/get-general-questions-by-session";
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props) {
 
   return {
     title: `${session.name}の一般質問`,
-    description: `${session.name}で行われた一般質問の一覧です。議員が知事・局長に直接質問した内容をわかりやすく解説します。`,
+    description: `${session.name}で行われた一般質問の一覧です。議員が取り上げた項目を確認できます。`,
   };
 }
 
@@ -51,11 +52,14 @@ export default async function SessionQuestionsPage({ params }: Props) {
           {session.name}の一般質問
         </h1>
         <p className="mt-2 text-sm text-mirai-text-secondary">
-          議員が問い、{siteConfig.municipalityKind}
-          が答えた。あなたの暮らしに関わる取り組みをテーマ別にまとめました。
+          議員が、市政について{siteConfig.mayorLabel}などに質問した項目です。
         </p>
       </div>
-      <SessionTopicsView questions={questions} />
+      {questions.length > 0 ? (
+        <SessionTopicsView questions={questions} />
+      ) : (
+        <QuestionNoticeList sessionSlug={session_slug} />
+      )}
     </Container>
   );
 }

@@ -2,6 +2,7 @@ export type BillVoteResult =
   | "for"
   | "against"
   | "absent"
+  | "abstained"
   | "withdrawn"
   | "excluded"
   | "chair";
@@ -35,6 +36,7 @@ export const VOTE_RESULT_LABELS: Record<BillVoteResult, string> = {
   for: "○ 賛成",
   against: "× 反対",
   absent: "欠 欠席",
+  abstained: "棄 棄権",
   withdrawn: "退 退席",
   excluded: "除 除斥",
   chair: "議 議長",
@@ -44,6 +46,7 @@ export const VOTE_RESULT_OPTIONS: readonly BillVoteResult[] = [
   "for",
   "against",
   "absent",
+  "abstained",
   "withdrawn",
   "excluded",
   "chair",

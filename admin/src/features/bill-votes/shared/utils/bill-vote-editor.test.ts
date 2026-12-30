@@ -82,6 +82,7 @@ describe("summarizeVoteCounts", () => {
       forCount: 1,
       againstCount: 1,
       absentCount: 1,
+      abstainedCount: 0,
       withdrawnCount: 0,
       excludedCount: 0,
       chairCount: 1,

@@ -14,6 +14,7 @@ const RESULT_LABELS: Record<BillVoteResult, string> = {
   for: "賛成",
   against: "反対",
   absent: "欠席",
+  abstained: "棄権",
   withdrawn: "退席",
   excluded: "法律上、採決に加われない",
   chair: "議長（採決に参加せず）",

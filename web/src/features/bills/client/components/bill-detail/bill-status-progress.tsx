@@ -41,7 +41,7 @@ const STATUS_LABELS: Record<BillStatusEnum, string> = {
   approved: "可決",
   rejected: "否決",
   adopted: "採択",
-  partially_adopted: "趣旨採択",
+  partially_adopted: "一部採択",
   reported: "専決処分報告",
 };
 

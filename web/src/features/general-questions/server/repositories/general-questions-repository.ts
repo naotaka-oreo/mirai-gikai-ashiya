@@ -1,6 +1,11 @@
 import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
 import type { GeneralQuestion } from "../../shared/types";
+import { hasExchange } from "../../shared/utils/has-exchange";
+
+export type QuestionNotice = GeneralQuestion & {
+  session: { name: string; slug: string | null; start_date: string };
+};
 
 export async function findPublishedGeneralQuestionsBySession(
   sessionId: string
@@ -18,10 +23,12 @@ export async function findPublishedGeneralQuestionsBySession(
     throw new Error(`Failed to fetch general questions: ${error.message}`);
   }
 
-  return (data ?? []).map((row) => ({
-    ...row,
-    topics: Array.isArray(row.topics) ? row.topics : [],
-  })) as GeneralQuestion[];
+  return (
+    (data ?? []).map((row) => ({
+      ...row,
+      topics: Array.isArray(row.topics) ? row.topics : [],
+    })) as GeneralQuestion[]
+  ).filter(hasExchange);
 }
 
 export async function findLatestSessionSlugWithPublishedQuestions(): Promise<
@@ -70,27 +77,59 @@ export async function findPublishedGeneralQuestionById(
     throw new Error(`Failed to fetch general question: ${error.message}`);
   }
 
-  return {
+  const question = {
     ...data,
     topics: Array.isArray(data.topics) ? data.topics : [],
   } as GeneralQuestion;
+  return hasExchange(question) ? question : null;
 }
 
-export async function findPublishedGeneralQuestionsByPoliticianId(
-  politicianId: string
-): Promise<GeneralQuestion[]> {
+/**
+ * 公開中の一般質問を、会期の新しい順に返す。質問の項目だけのデータも含む。
+ * 議員または会期で絞り込んで使う。
+ */
+export async function findQuestionNotices(filter: {
+  politicianId?: string;
+  sessionSlug?: string;
+}): Promise<QuestionNotice[]> {
   const supabase = createAdminClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("general_questions")
-    .select("*")
-    .eq("politician_id", politicianId)
-    .eq("publish_status", "published")
-    .order("created_at", { ascending: false });
+    .select("*, council_sessions!inner(name, slug, start_date)")
+    .eq("publish_status", "published");
+  if (filter.politicianId) {
+    query = query.eq("politician_id", filter.politicianId);
+  }
+  if (filter.sessionSlug) {
+    query = query.eq("council_sessions.slug", filter.sessionSlug);
+  }
+  const { data, error } = await query.order("question_order");
+  if (error) {
+    throw new Error(`Failed to fetch question notices: ${error.message}`);
+  }
 
-  if (error) return [];
+  return (data ?? [])
+    .map(({ council_sessions, ...row }) => ({
+      ...(row as unknown as GeneralQuestion),
+      topics: (Array.isArray(row.topics)
+        ? row.topics
+        : []) as GeneralQuestion["topics"],
+      session: council_sessions,
+    }))
+    .sort((a, b) => b.session.start_date.localeCompare(a.session.start_date));
+}
 
-  return (data ?? []).map((row) => ({
-    ...row,
-    topics: Array.isArray(row.topics) ? row.topics : [],
-  })) as GeneralQuestion[];
+/** 一般質問が載っている会期を、新しい順に返す */
+export async function findSessionsWithQuestions() {
+  const { data, error } = await createAdminClient()
+    .from("council_sessions")
+    .select("name, slug, start_date, general_questions!inner(id)")
+    .eq("general_questions.publish_status", "published")
+    .order("start_date", { ascending: false });
+  if (error) {
+    throw new Error(`Failed to fetch question sessions: ${error.message}`);
+  }
+  return (data ?? []).flatMap(({ name, slug }) =>
+    slug ? [{ name, slug }] : []
+  );
 }

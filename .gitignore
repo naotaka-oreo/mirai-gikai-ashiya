@@ -19,3 +19,9 @@ __pycache__/
 # GitHub Pages のローカル確認用の出力
 _pages_src/
 _site/
+
+# 手元確認用の簡易データベース
+.local-preview-db/
+
+# 芦屋市に確認が取れるまで公開しない、やさしい解説の下書き
+*.local.mjs

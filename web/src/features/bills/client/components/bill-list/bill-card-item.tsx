@@ -81,6 +81,8 @@ export function BillCard({ bill, onOpenAiModal }: BillCardProps) {
       ? bill.discussion_overview_points
       : (content?.summary.split("\n").filter((point) => point.trim()) ?? [])
   ).slice(0, 3);
+  // 要約がない議案（解説を載せていない議案）は、要約の枠と開閉ボタンを出さない
+  const hasExplanation = !content || summaryPoints.length > 0;
   const supportingArguments = parseBillContentEntries(
     content?.supporting_arguments
   );
@@ -135,12 +137,12 @@ export function BillCard({ bill, onOpenAiModal }: BillCardProps) {
           </Link>
         </CardTitle>
 
-        <div className="space-y-2 rounded-md border border-brand-accent/60 bg-brand-light p-4">
-          <h3 className="flex items-center gap-1.5 text-xs font-bold text-primary">
-            <Sparkles aria-hidden="true" className="size-4" />📢
-            この取り組みを3行でいうと？
-          </h3>
-          {summaryPoints.length > 0 ? (
+        {summaryPoints.length > 0 && (
+          <div className="space-y-2 rounded-md border border-brand-accent/60 bg-brand-light p-4">
+            <h3 className="flex items-center gap-1.5 text-xs font-bold text-primary">
+              <Sparkles aria-hidden="true" className="size-4" />📢
+              この取り組みを3行でいうと？
+            </h3>
             <ul className="space-y-1.5 text-sm leading-relaxed text-mirai-text">
               {summaryPoints.map((point, index) => (
                 <li
@@ -154,12 +156,8 @@ export function BillCard({ bill, onOpenAiModal }: BillCardProps) {
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="text-sm text-mirai-text-muted">
-              要約情報は準備中です。
-            </p>
-          )}
-        </div>
+          </div>
+        )}
       </CardHeader>
 
       {isExpanded && (
@@ -295,21 +293,30 @@ export function BillCard({ bill, onOpenAiModal }: BillCardProps) {
       )}
 
       <CardFooter className="mt-auto flex flex-col items-stretch gap-2 border-t border-mirai-border/40 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-expanded={isExpanded}
-          onClick={() => setIsExpanded((expanded) => !expanded)}
-          className="gap-1 text-xs font-semibold text-mirai-text-secondary hover:text-primary"
-        >
-          {isExpanded ? "閉じる" : "詳細・重要ポイントを読む"}
-          {isExpanded ? (
-            <ChevronUp aria-hidden="true" className="size-4" />
-          ) : (
-            <ChevronDown aria-hidden="true" className="size-4" />
-          )}
-        </Button>
+        {hasExplanation ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-expanded={isExpanded}
+            onClick={() => setIsExpanded((expanded) => !expanded)}
+            className="gap-1 text-xs font-semibold text-mirai-text-secondary hover:text-primary"
+          >
+            {isExpanded ? "閉じる" : "詳細・重要ポイントを読む"}
+            {isExpanded ? (
+              <ChevronUp aria-hidden="true" className="size-4" />
+            ) : (
+              <ChevronDown aria-hidden="true" className="size-4" />
+            )}
+          </Button>
+        ) : (
+          <Link
+            href={`/bills/${bill.id}`}
+            className="text-xs font-semibold text-primary-accent hover:underline"
+          >
+            結果・出典を見る
+          </Link>
+        )}
         {onOpenAiModal ? (
           <Button
             type="button"

@@ -2,8 +2,8 @@ import "server-only";
 import { MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { siteConfig } from "@/config/site.config";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site.config";
 import { DifficultySelector } from "@/features/bill-difficulty/client/components/difficulty-selector";
 import { getDifficultyLevel } from "@/features/bill-difficulty/server/loaders/get-difficulty-level";
 import { BillStatusProgress } from "@/features/bills/client/components/bill-detail/bill-status-progress";
@@ -124,31 +124,33 @@ export async function BillPickupDetailView({
           </Link>
         </p>
       )}
-      <div className="space-y-4">
-        <h2 className="text-[22px] font-bold">{DETAIL_HEADING}</h2>
-        <section className="space-y-4 rounded-md bg-white px-4 py-8">
-          <div className="flex justify-end">
-            <DifficultySelector
-              currentLevel={level}
-              label="説明をもっと詳しく"
-              labelStyle={{ fontSize: "16px" }}
-              maintainScrollFromBottom
-            />
-          </div>
-          {detailBody ? (
-            <div className="[&_p:last-child]:mb-0">
-              <BillContent
-                bill={{ bill_content: { ...content, content: detailBody } }}
-                markdownOptions={{ injectDifficultyCard: false }}
+      {(theme || hasDetailSection) && (
+        <div className="space-y-4">
+          <h2 className="text-[22px] font-bold">{DETAIL_HEADING}</h2>
+          <section className="space-y-4 rounded-md bg-white px-4 py-8">
+            <div className="flex justify-end">
+              <DifficultySelector
+                currentLevel={level}
+                label="説明をもっと詳しく"
+                labelStyle={{ fontSize: "16px" }}
+                maintainScrollFromBottom
               />
             </div>
-          ) : (
-            <p className="text-mirai-text-secondary">
-              詳しい説明は準備中です。
-            </p>
-          )}
-        </section>
-      </div>
+            {detailBody ? (
+              <div className="[&_p:last-child]:mb-0">
+                <BillContent
+                  bill={{ bill_content: { ...content, content: detailBody } }}
+                  markdownOptions={{ injectDifficultyCard: false }}
+                />
+              </div>
+            ) : (
+              <p className="text-mirai-text-secondary">
+                詳しい説明は準備中です。
+              </p>
+            )}
+          </section>
+        </div>
+      )}
       <BillContent
         bill={{
           bill_content: {

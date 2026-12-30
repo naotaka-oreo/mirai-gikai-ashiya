@@ -51,6 +51,7 @@ export type VoteSummaryCounts = {
   forCount: number;
   againstCount: number;
   absentCount: number;
+  abstainedCount: number;
   withdrawnCount: number;
   excludedCount: number;
   chairCount: number;
@@ -66,6 +67,7 @@ export function summarizeVoteCounts(
     forCount: 0,
     againstCount: 0,
     absentCount: 0,
+    abstainedCount: 0,
     withdrawnCount: 0,
     excludedCount: 0,
     chairCount: 0,
@@ -81,6 +83,9 @@ export function summarizeVoteCounts(
         break;
       case "absent":
         counts.absentCount += 1;
+        break;
+      case "abstained":
+        counts.abstainedCount += 1;
         break;
       case "withdrawn":
         counts.withdrawnCount += 1;
