@@ -73,7 +73,7 @@ const buildFaqs = ({
         いいえ。{siteName}
         は個人が独自に運営している非公式のサイトで、{siteConfig.cityName}・
         {siteConfig.councilName}
-        や政党チームみらいが運営しているものではありません。公開されている「みらい議会」のプログラムを改変して使っています。
+        や政党チームみらいが運営しているものではありません。特定の政党・議員・候補者を応援する目的のサイトではありません。公開されている「みらい議会」のプログラムを改変して使っています。
         <br />
         ご意見・不具合等は、政党ではなく、運営者（
         <FaqExternalLink href={operatorContactUrl}>

@@ -154,6 +154,9 @@ describe("editable homepage rendering", () => {
     );
     expect(html).toContain("https://gikai.team-mir.ai/");
     expect(html).not.toContain("team-mirai-logo");
+    expect(html).toContain(
+      "特定の政党・議員・候補者を応援する目的のサイトではありません"
+    );
     expect(html).toContain("資料の整理にAIも使っています");
   });
   it("議案バナーは最新会期の議案一覧へ自動でつながり、会期もリンク先もないときは出ない", () => {

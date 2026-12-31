@@ -160,6 +160,8 @@ export function About({
 
               <div className="flex flex-col gap-1 text-[13px] leading-relaxed text-mirai-text-secondary">
                 <p>
+                  特定の政党・議員・候補者を応援する目的のサイトではありません。
+                  <br />
                   政党チームみらいが運営しているものではありません。
                   <br />
                   ご意見や不具合等は、政党ではなく、運営者の　
