@@ -153,7 +153,7 @@ describe("editable homepage rendering", () => {
         : "（クリックで開きます）"
     );
     expect(html).toContain(siteConfig.externalLinks.localPortal);
-    expect(html).toContain("AIを使って情報を整理しています");
+    expect(html).toContain("資料の整理にAIも使っています");
   });
   it("議案バナーは最新会期の議案一覧へ自動でつながり、会期もリンク先もないときは出ない", () => {
     const withSession = renderToStaticMarkup(

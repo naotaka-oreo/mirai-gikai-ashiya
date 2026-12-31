@@ -57,7 +57,7 @@ export function About({
             <div className="mt-4 space-y-4 border-t border-gray-200 pt-4 text-[13px] leading-relaxed">
               <p>
                 このサイトは、{siteConfig.councilName}
-                の審議内容をAIを通じて分かりやすくすることで、
+                の議案の結果と議員ごとの賛否を見つけやすくすることで、
                 {siteConfig.residentLabel}
                 の皆さんにより身近に感じてもらうことを目的としています。
               </p>
@@ -74,16 +74,11 @@ export function About({
                 <li>
                   <strong>情報の更新について：</strong>
                   {siteConfig.councilName}
-                  の公式議事録は次回議会の前日に公表されるため、掲載内容の反映には時間差があります。
-                </li>
-                <li>
-                  <strong>対話の活用：</strong>
-                  インタビュー内容は、{siteConfig.municipalityKind}
-                  政への提言や公開データとして活用する場合があります。
+                  の公式資料が公表されてから登録するため、掲載内容の反映には時間差があります。
                 </li>
                 <li>
                   <strong>情報の正確性：</strong>
-                  AIを使って情報を整理しています。正確な情報は
+                  資料の整理にAIも使っています。正確な情報は
                   {siteConfig.councilName}の公式資料をご確認ください。
                 </li>
                 {sourceCodeUrl && (
