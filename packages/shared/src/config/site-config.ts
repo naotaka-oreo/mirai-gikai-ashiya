@@ -171,8 +171,8 @@ export function createSiteConfig(env: SiteConfigEnv = {}) {
      * サイトの運用開始に合わせて NEXT_PUBLIC_RECORDS_SINCE / NEXT_PUBLIC_RECORDS_BEFORE で変更する
      */
     records: {
-      since: pick(env.recordsSince, "令和8年"),
-      before: pick(env.recordsBefore, "令和7年以前"),
+      since: pick(env.recordsSince, "令和4年"),
+      before: pick(env.recordsBefore, "令和3年以前"),
     },
     /**
      * AI機能の有効/無効設定

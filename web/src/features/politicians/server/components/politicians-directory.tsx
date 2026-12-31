@@ -36,7 +36,7 @@ export async function PoliticiansDirectory() {
         </h1>
         <p className="mt-2 text-sm text-mirai-text-secondary">
           {siteConfig.mayorLabel}と{siteConfig.councilMemberLabel}
-          を紹介します。議員は会派別、会派内は議席番号順です。掲載している発言・在任履歴・提案理由・記者会見などの記録は
+          を紹介します。議員は会派別、会派内は議席番号順です。掲載している議案への賛否や一般質問などの記録は
           {siteConfig.records.since}以降のものです（{siteConfig.records.before}
           の記録は掲載していません）。
         </p>

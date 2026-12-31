@@ -81,8 +81,8 @@ describe("createSiteConfig", () => {
 
   it("記録の掲載範囲の注記は既定値があり、環境変数で変更できる", () => {
     expect(createSiteConfig().records).toEqual({
-      since: "令和8年",
-      before: "令和7年以前",
+      since: "令和4年",
+      before: "令和3年以前",
     });
     expect(
       createSiteConfig({ recordsSince: "令和9年", recordsBefore: "令和8年以前" })

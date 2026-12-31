@@ -107,7 +107,7 @@ describe("MayorDetailContent", () => {
     expect(html.indexOf("市議会への提案理由")).toBeLessThan(
       html.indexOf("記者会見アーカイブ")
     );
-    expect(html).toContain("令和8年からの記録のみ掲載");
+    expect(html).toContain("令和4年からの記録のみ掲載");
     expect(html).toContain("ひとが真ん中。");
     expect(html).toContain("ひとを元気に");
     expect(html).toContain("市長本人の日々の発信・活動報告はこちら");

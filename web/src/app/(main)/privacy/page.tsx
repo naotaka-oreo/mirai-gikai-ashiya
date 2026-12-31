@@ -116,7 +116,7 @@ export default async function PrivacyPage() {
                 rel="noreferrer"
                 className="underline underline-offset-2"
               >
-                {operatorContactUrl}
+                {operatorContactUrl.replace(/^mailto:/, "")}
               </a>
             </LegalParagraph>
           )}

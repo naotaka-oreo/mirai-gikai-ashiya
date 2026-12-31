@@ -28,7 +28,7 @@ export type PoliticianLinkItem = {
 };
 
 export const POLITICIAN_LINKS_FAIRNESS_NOTICE =
-  "※公平性を保つため、全議員を対象に公開されている公式HP・SNS等を同じ基準で調査して掲載しています。未掲載でも地域活動や委員会活動など日々取り組まれています。掲載情報の追加・修正をご希望の議員様は運営までお知らせください。";
+  "※公平性を保つため、全議員とも、市の公式の議員名簿に載っている公式HP・SNS等を掲載しています。未掲載でも地域活動や委員会活動など日々取り組まれています。掲載情報の追加・修正をご希望の議員様は運営までお知らせください。";
 
 const PLATFORM_META: Record<
   PoliticianLinkPlatform,

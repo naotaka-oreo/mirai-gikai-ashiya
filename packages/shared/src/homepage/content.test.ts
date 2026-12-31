@@ -197,6 +197,23 @@ describe("homepage content", () => {
       parseHomepageContent({ ...homepageDefaults, operatorName: "" })
     ).toThrow();
   });
+  it("運営者の連絡先だけはメールアドレスも使え、mailto: に直す", () => {
+    const parse = (fields: object) =>
+      parseHomepageContent({ ...homepageDefaults, ...fields });
+    for (const value of ["info@example.com", "mailto:info@example.com"]) {
+      expect(parse({ operatorContactUrl: value }).operatorContactUrl).toBe(
+        "mailto:info@example.com"
+      );
+    }
+    for (const value of [
+      "mailto:",
+      "mailto:info@example.com?bcc=a@example.com",
+      "javascript:alert(1)",
+    ]) {
+      expect(() => parse({ operatorContactUrl: value })).toThrow();
+    }
+    expect(() => parse({ councilBaseUrl: "info@example.com" })).toThrow();
+  });
   it("サイト名・シンボル・色の既定値があり、色は #RRGGBB だけ受け付ける", () => {
     expect(homepageDefaults.siteBrandName).toBeTruthy();
     expect(homepageDefaults.siteSymbol).toBe("/illustrations/site-symbol.svg");

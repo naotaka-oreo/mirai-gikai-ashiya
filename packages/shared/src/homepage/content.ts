@@ -136,7 +136,7 @@ export function createHomepageFields(municipality: HomepageMunicipality) {
     },
     operatorContactUrl: {
       section: OPERATION_SECTION,
-      label: "運営者への連絡先URL（空欄でリンクなし）",
+      label: "運営者への連絡先（URL またはメールアドレス。空欄でリンクなし）",
       kind: "optional-link",
       value: siteConfig.operator.contactUrl,
     },
@@ -565,6 +565,19 @@ export function isHomepageUrl(value: string): boolean {
   }
 }
 
+const EMAIL_PATTERN = /^[a-z0-9._+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+
+/** 運営者の連絡先。メールアドレスだけの入力は、押すとメールが開く mailto: に直す */
+function normalizeContactUrl(value: string): string {
+  return EMAIL_PATTERN.test(value) ? `mailto:${value}` : value;
+}
+
+function isContactUrl(value: string): boolean {
+  return value.startsWith("mailto:")
+    ? EMAIL_PATTERN.test(value.slice("mailto:".length))
+    : isHomepageUrl(value);
+}
+
 export function parseHomepageContent(input: unknown): HomepageContent {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new Error("トップページの入力形式が不正です");
@@ -591,7 +604,11 @@ export function parseHomepageContent(input: unknown): HomepageContent {
       throw new Error(`${field.label}は文字列で入力してください`);
     // 「みらいぎかいっち＠自治体名」まで入力されても、自治体名は自動で付くのでサイト名の部分だけにする
     const value =
-      key === "siteBrandName" ? normalizeBrandName(raw.trim()) : raw.trim();
+      key === "siteBrandName"
+        ? normalizeBrandName(raw.trim())
+        : key === "operatorContactUrl"
+          ? normalizeContactUrl(raw.trim())
+          : raw.trim();
     // 画像・色を空にした場合は、公開ページが壊れないよう標準のものに戻す
     if (!value && (field.kind === "image" || field.kind === "color")) {
       content[key] = homepageDefaults[key];
@@ -637,7 +654,7 @@ export function parseHomepageContent(input: unknown): HomepageContent {
     if (
       value &&
       ["image", "link", "optional-link"].includes(field.kind) &&
-      !isHomepageUrl(value)
+      !(key === "operatorContactUrl" ? isContactUrl(value) : isHomepageUrl(value))
     ) {
       throw new Error(
         `${field.label}はサイト内のパス（/で開始）か認証情報を含まないhttpsのURLを指定してください`
