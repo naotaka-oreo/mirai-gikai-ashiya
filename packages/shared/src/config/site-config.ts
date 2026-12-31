@@ -184,8 +184,11 @@ export function createSiteConfig(env: SiteConfigEnv = {}) {
        * AI がその場でやさしい解説を作るため、芦屋市に確認が取れるまで false にする。
        */
       aiChat: false as boolean,
-      /** AIインタビュー機能（議案当事者へのヒアリング）*/
-      aiInterview: true,
+      /**
+       * AIインタビュー機能（議案当事者へのヒアリング）
+       * 芦屋市版では使っていない。true にすると訪問者ごとに匿名ログインも行う。
+       */
+      aiInterview: false as boolean,
       /**
        * チームみらいセクションの表示（トップページ・フッター・デスクトップメニュー）
        * 非公式運営など、党の公式サービスとして出さない場合は false にする（既定）。

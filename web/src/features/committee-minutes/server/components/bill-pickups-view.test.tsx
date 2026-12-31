@@ -1,7 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { DEFAULT_PHOTO_URL } from "@/components/layouts/photo-background";
+import { siteConfig } from "@/config/site.config";
 import { BillPickupsView } from "./bill-pickups-view";
+
+const { aiInterview } = siteConfig.features;
+afterEach(() => {
+  siteConfig.features.aiInterview = aiInterview;
+});
 
 describe("BillPickupsView", () => {
   it("keeps the pickup heading pink with the photo background", () => {
@@ -35,6 +41,7 @@ describe("BillPickupsView", () => {
   });
 
   it("renders an AI interview button when hasInterviewConfig is true", () => {
+    siteConfig.features.aiInterview = true;
     const baseItem = {
       billId: "bill-21",
       title: "乳児等の通園支援を安心して利用できる基準へ",

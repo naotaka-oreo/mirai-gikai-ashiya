@@ -7,7 +7,11 @@ import { createMockBill } from "@/app/dev/_lib/mock-data";
 import { siteConfig } from "@/config/site.config";
 import { BillCard } from "./bill-card-item";
 
-afterEach(cleanup);
+const { aiInterview } = siteConfig.features;
+afterEach(() => {
+  cleanup();
+  siteConfig.features.aiInterview = aiInterview;
+});
 
 describe("BillCard optional content", () => {
   it("expands a bill without content", () => {
@@ -58,6 +62,7 @@ describe("BillCard optional content", () => {
   });
 
   it("shows talkButtonLabel when has_interview_config is true and talkButtonNoInterviewLabel when false", () => {
+    siteConfig.features.aiInterview = true;
     const interviewBill = createMockBill({ has_interview_config: true });
     render(
       createElement(BillCard, {
@@ -85,5 +90,22 @@ describe("BillCard optional content", () => {
         name: siteConfig.interviewTone.talkButtonNoInterviewLabel,
       })
     ).toBeTruthy();
+  });
+
+  it("AIインタビューがないときは「どう思いますか」のボタンを出さない", () => {
+    const cases = [
+      { enabled: true, has_interview_config: false },
+      { enabled: false, has_interview_config: true },
+    ];
+    for (const { enabled, has_interview_config } of cases) {
+      siteConfig.features.aiInterview = enabled;
+      render(
+        createElement(BillCard, {
+          bill: createMockBill({ has_interview_config }),
+        })
+      );
+      expect(screen.queryByText(/どう思/)).toBeNull();
+      cleanup();
+    }
   });
 });
