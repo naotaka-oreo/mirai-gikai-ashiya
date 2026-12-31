@@ -67,13 +67,15 @@ const buildFaqs = ({
     ),
   },
   {
-    question: "チームみらいの公式サービスですか？",
+    question: "政党や市が運営しているサイトですか？",
     answer: (
       <>
-        いいえ、{siteName}
-        はチームみらいの公式サービスではありません。「チームみらい」が開発・公開した「みらい議会」をベースに、有志が独自に運営している非公式サービスです。
+        いいえ。{siteName}
+        は個人が独自に運営している非公式のサイトで、{siteConfig.cityName}・
+        {siteConfig.councilName}
+        や政党チームみらいが運営しているものではありません。公開されている「みらい議会」のプログラムを改変して使っています。
         <br />
-        ご意見・不具合等は、チームみらい公式ではなく、開発者（
+        ご意見・不具合等は、政党ではなく、運営者（
         <FaqExternalLink href={operatorContactUrl}>
           {operatorName}
         </FaqExternalLink>
@@ -132,11 +134,11 @@ const buildFaqs = ({
     question: "不具合や意見はどこに連絡すればいいですか？",
     answer: (
       <>
-        開発者（
+        運営者（
         <FaqExternalLink href={operatorContactUrl}>
           {operatorName}
         </FaqExternalLink>
-        ）までご連絡ください。なお、チームみらいの公式窓口への連絡はご遠慮ください。
+        ）までご連絡ください。なお、政党の窓口への連絡はご遠慮ください。
       </>
     ),
   },

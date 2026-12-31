@@ -152,7 +152,8 @@ describe("editable homepage rendering", () => {
         ? "（押したら見れるで！）"
         : "（クリックで開きます）"
     );
-    expect(html).toContain(siteConfig.externalLinks.localPortal);
+    expect(html).toContain("https://gikai.team-mir.ai/");
+    expect(html).not.toContain("team-mirai-logo");
     expect(html).toContain("資料の整理にAIも使っています");
   });
   it("議案バナーは最新会期の議案一覧へ自動でつながり、会期もリンク先もないときは出ない", () => {

@@ -69,7 +69,7 @@ export function About({
                 </li>
                 <li>
                   <strong>運営について：</strong>
-                  本サイトは「チームみらい」の活動理念に共感し、「チームみらい」開発の「みらい議会」をベースに作成・運営している非公式プラットフォームです。
+                  本サイトは個人が運営する非公式のサイトです。
                 </li>
                 <li>
                   <strong>情報の更新について：</strong>
@@ -93,69 +93,27 @@ export function About({
             </div>
           </details>
 
-          <div className="space-y-2">
-            {siteConfig.externalLinks.localPortal && (
-              <>
-                <p className="text-sm leading-relaxed text-mirai-text-secondary">
-                  ほかの地域の地方版も、全国のリンク集から見られます。
-                </p>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-auto w-fit rounded-full px-5 py-2.5"
-                >
-                  <a
-                    href={siteConfig.externalLinks.localPortal}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    全国「地方版みらい議会」リンク集
-                    <ExternalLink aria-hidden="true" className="size-4" />
-                  </a>
-                </Button>
-              </>
-            )}
-            <div className="flex flex-wrap gap-2">
-              {sourceCodeUrl && (
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-auto w-fit rounded-full px-5 py-2.5"
-                >
-                  <a
-                    href={sourceCodeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2"
-                  >
-                    <Github aria-hidden="true" className="size-4" />
-                    GitHub
-                    <ExternalLink
-                      aria-hidden="true"
-                      className="size-3.5 text-gray-400"
-                    />
-                  </a>
-                </Button>
-              )}
-              <Button
-                asChild
-                variant="outline"
-                className="h-auto w-fit rounded-full px-5 py-2.5"
+          {sourceCodeUrl && (
+            <Button
+              asChild
+              variant="outline"
+              className="h-auto w-fit rounded-full px-5 py-2.5"
+            >
+              <a
+                href={sourceCodeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2"
               >
-                <a
-                  href="https://shiosasa.github.io/mirai-gikai-template/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  みらい議会 自治体テンプレート
-                  <ExternalLink
-                    aria-hidden="true"
-                    className="ml-1 size-4 text-mirai-text-secondary"
-                  />
-                </a>
-              </Button>
-            </div>
-          </div>
+                <Github aria-hidden="true" className="size-4" />
+                GitHub
+                <ExternalLink
+                  aria-hidden="true"
+                  className="size-3.5 text-gray-400"
+                />
+              </a>
+            </Button>
+          )}
 
           {/* もっと詳しく知るボタン */}
           {siteConfig.externalLinks.aboutNote && (
@@ -178,43 +136,33 @@ export function About({
             <div className="flex flex-col gap-4 pt-2 border-t border-gray-200">
               <div className="flex flex-col gap-2 text-[13px] leading-relaxed text-mirai-text-secondary">
                 <p>
-                  このサイトは「チームみらい」開発の「みらい議会」をベースに作成しています。
-                </p>
-
-                <div className="flex flex-col gap-4">
-                  <LinkButton
-                    href="https://team-mir.ai/"
-                    icon={{
-                      src: "/icons/team-mirai-logo.png",
-                      alt: "Team Mirai",
-                      width: 48,
-                      height: 41,
-                    }}
-                  >
-                    「チームみらい」について
-                  </LinkButton>
-
-                  <LinkButton
+                  このサイトのプログラムは、公開されている
+                  <a
                     href="https://gikai.team-mir.ai/"
-                    icon={{
-                      src: "/icons/interview-icon-3.svg",
-                      alt: "",
-                      width: 18,
-                      height: 17,
-                    }}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2"
                   >
-                    本家「みらい議会」（国会版）を見に行く
-                  </LinkButton>
-                </div>
+                    「みらい議会」
+                  </a>
+                  と、その
+                  <a
+                    href="https://shiosasa.github.io/mirai-gikai-template/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2"
+                  >
+                    自治体テンプレート
+                  </a>
+                  を改変して作成しています。
+                </p>
               </div>
 
               <div className="flex flex-col gap-1 text-[13px] leading-relaxed text-mirai-text-secondary">
                 <p>
-                  このサイトは「チームみらい」の公式ではない、非公式のサイトです。
+                  政党チームみらいが運営しているものではありません。
                   <br />
-                  ご意見や不具合等がございましたら党公式への連絡ではなく、
-                  <br />
-                  開発者の　
+                  ご意見や不具合等は、政党ではなく、運営者の　
                   {operatorContactUrl ? (
                     <Link
                       href={operatorContactUrl}
