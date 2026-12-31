@@ -38,6 +38,12 @@ export function Hero({
         </Container>
       </div>
 
+      {content.heroImage === homepageDefaults.heroImage && (
+        <p className="absolute right-3 bottom-2 text-[10px] text-home-hero-subtitle">
+          イラストはイメージです
+        </p>
+      )}
+
       {/* スクロールインジケーター */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce-gentle">
         <div className="w-[1px] h-[34px] bg-home-hero-scroll/80" />

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  isClosedPath,
   isOpenWithoutAuth,
   isValidDifficultyLevel,
   middleware,
@@ -117,6 +118,30 @@ describe("合言葉", () => {
     expect(isOpenWithoutAuth("/api/revalidate")).toBe(true);
     expect(isOpenWithoutAuth("/sitemap.xml")).toBe(false);
     expect(isOpenWithoutAuth("/bills/1")).toBe(false);
+  });
+});
+
+describe("使っていない機能の入口", () => {
+  it.each([
+    "/api/chat",
+    "/api/interview/chat",
+    "/api/interview/complete",
+    "/preview/general-questions",
+  ])("%s は404にする", (path) => {
+    expect(isClosedPath(path)).toBe(true);
+    expect(
+      middleware(new NextRequest(`https://example.com${path}`)).status
+    ).toBe(404);
+  });
+
+  it("公開しているページは閉じない", () => {
+    for (const path of [
+      "/",
+      "/general-questions",
+      "/api/recent-publications",
+    ]) {
+      expect(isClosedPath(path)).toBe(false);
+    }
   });
 });
 

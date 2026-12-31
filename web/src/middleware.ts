@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { siteConfig } from "./config/site.config";
 import {
   DIFFICULTY_COOKIE_NAME,
   type DifficultyLevelEnum,
@@ -20,6 +21,10 @@ export function middleware(request: NextRequest) {
     !validateBasicAuth(request, authConfig)
   ) {
     return createUnauthorizedResponse();
+  }
+
+  if (isClosedPath(request.nextUrl.pathname)) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
   // /dev routes: 本番では404、開発およびVercelプレビューでは許可
@@ -55,6 +60,18 @@ function _handleDifficultyCookie(request: NextRequest): NextResponse {
   const difficulty = parseDifficultyLevel(searchParams.get("difficulty"));
   request.cookies.set(DIFFICULTY_COOKIE_NAME, difficulty);
   return NextResponse.next({ request: { headers: request.headers } });
+}
+
+/**
+ * 使っていない機能の入口。外から AI を動かされたり、下書きを見られたりしないように閉じる。
+ */
+export function isClosedPath(pathname: string): boolean {
+  const { aiChat, aiInterview } = siteConfig.features;
+  return (
+    (!aiChat && pathname.startsWith("/api/chat")) ||
+    (!aiInterview && pathname.startsWith("/api/interview/")) ||
+    pathname.startsWith("/preview/general-questions")
+  );
 }
 
 /**

@@ -143,7 +143,7 @@ export function BillPickupsView({
           {detailMode ? "議案詳細" : "議案一覧"}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-mirai-text-secondary">
-          本会議・委員会の議事録で取り上げられた議案を随時更新しています。
+          {siteConfig.councilName}に提出された議案と、その結果を掲載しています。
         </p>
       </header>
 
