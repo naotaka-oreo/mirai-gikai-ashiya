@@ -1,5 +1,9 @@
 import Link from "next/link";
 import {
+  getCouncilNewsletter,
+  isNoticeOnly,
+} from "../../shared/utils/council-newsletter";
+import {
   findQuestionNotices,
   findSessionsWithQuestions,
 } from "../repositories/general-questions-repository";
@@ -20,6 +24,7 @@ export async function QuestionNoticeList({
     );
   }
   const notices = await findQuestionNotices({ sessionSlug: selected.slug });
+  const newsletter = getCouncilNewsletter(selected.slug);
   const sourceUrl = notices.find((n) => n.source_url)?.source_url;
 
   return (
@@ -43,6 +48,26 @@ export async function QuestionNoticeList({
       <h2 className="text-lg font-bold text-mirai-text">
         {selected.name}の{notices[0]?.topics[0]?.category ?? "一般質問"}
       </h2>
+      <div className="rounded-xl border border-brand-accent bg-brand-light p-4 text-sm leading-relaxed text-mirai-text">
+        {newsletter ? (
+          <>
+            <a
+              href={newsletter.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-primary underline"
+            >
+              質問と答えを「あしや市議会だより」第{newsletter.issue}
+              号で読む（PDF）
+            </a>
+            <p className="mt-1 text-xs text-mirai-text-secondary">
+              芦屋市議会が発行する広報紙です。やり取りの一部が紹介されています。
+            </p>
+          </>
+        ) : (
+          "この回の質問と答えを載せた市議会だよりは、まだ確認できていません。発行されたらリンクを付けます。"
+        )}
+      </div>
       <ul className="grid items-start gap-4 md:grid-cols-2">
         {notices.map((notice) => (
           <li
@@ -66,6 +91,11 @@ export async function QuestionNoticeList({
                 </span>
               )}
             </p>
+            {isNoticeOnly(selected.slug, notice.questioner_name) && (
+              <p className="text-xs leading-5 text-mirai-text-secondary">
+                届け出のみ（市議会だよりの質問者に入っていないため、当日は質問していない可能性があります）
+              </p>
+            )}
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-mirai-text">
               {notice.topics.map((topic) => (
                 <li key={topic.title}>{topic.title}</li>

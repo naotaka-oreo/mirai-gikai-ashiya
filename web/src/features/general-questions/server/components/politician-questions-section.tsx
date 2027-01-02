@@ -1,5 +1,9 @@
 import { ArrowRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import {
+  getCouncilNewsletter,
+  isNoticeOnly,
+} from "../../shared/utils/council-newsletter";
 import { hasExchange } from "../../shared/utils/has-exchange";
 import {
   findQuestionNotices,
@@ -24,6 +28,11 @@ function NoticeList({ notices }: { notices: QuestionNotice[] }) {
               </span>
             )}
           </h3>
+          {isNoticeOnly(notice.session.slug, notice.questioner_name) && (
+            <p className="text-xs leading-5 text-mirai-text-secondary">
+              届け出のみ（市議会だよりの質問者に入っていないため、回数に数えていません）
+            </p>
+          )}
           {notice.summary && (
             <p className="text-sm leading-relaxed text-mirai-text">
               {notice.summary}
@@ -44,6 +53,7 @@ function NoticeList({ notices }: { notices: QuestionNotice[] }) {
                 <ArrowRight aria-hidden="true" className="size-3.5" />
               </Link>
             )}
+            <NewsletterLink sessionSlug={notice.session.slug} />
             {notice.source_url && (
               <a
                 href={notice.source_url}
@@ -62,6 +72,22 @@ function NoticeList({ notices }: { notices: QuestionNotice[] }) {
   );
 }
 
+function NewsletterLink({ sessionSlug }: { sessionSlug: string | null }) {
+  const newsletter = getCouncilNewsletter(sessionSlug);
+  if (!newsletter) return null;
+  return (
+    <a
+      href={newsletter.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 hover:underline"
+    >
+      質問と答えを読む（市議会だより第{newsletter.issue}号）
+      <ExternalLink aria-hidden="true" className="size-3.5" />
+    </a>
+  );
+}
+
 /** 議員紹介ページの「一般質問で取り上げたこと」 */
 export async function PoliticianQuestionsSection({
   politicianId,
@@ -69,7 +95,10 @@ export async function PoliticianQuestionsSection({
   politicianId: string;
 }) {
   const notices = await findQuestionNotices({ politicianId });
-  const topicCount = notices.reduce((sum, n) => sum + n.topics.length, 0);
+  const asked = notices.filter(
+    (n) => !isNoticeOnly(n.session.slug, n.questioner_name)
+  );
+  const topicCount = asked.reduce((sum, n) => sum + n.topics.length, 0);
 
   return (
     <section
@@ -90,7 +119,7 @@ export async function PoliticianQuestionsSection({
         <>
           <p className="text-sm text-mirai-text">
             このサイトに載せている期間に、
-            <strong>{notices.length}回</strong>の定例会で
+            <strong>{asked.length}回</strong>の定例会で
             <strong>{topicCount}項目</strong>を質問しています。
           </p>
           <NoticeList notices={notices.slice(0, INITIAL_COUNT)} />
